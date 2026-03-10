@@ -6,6 +6,7 @@ import { isTextUIPart, isToolUIPart } from "ai";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { FormEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
+import { useScrollToBottom } from "@/lib/use-scroll-to-bottom";
 import type { DurableAgentUIMessage } from "@/workflows/ai/workflow";
 
 type ChatClientProps = {
@@ -43,6 +44,7 @@ export function ChatClient({ initialMessages }: ChatClientProps) {
   );
   const [shouldResumeStream, setShouldResumeStream] = useState(false);
   const [isStoppingWorkflow, setIsStoppingWorkflow] = useState(false);
+  const { containerRef } = useScrollToBottom<HTMLElement>();
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -244,74 +246,81 @@ export function ChatClient({ initialMessages }: ChatClientProps) {
           <p className="text-sm text-slate-600">Sandbox: {sandboxId}</p>
         </header>
 
-        <section className="h-[58vh] space-y-4 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-4">
-          {messages.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-slate-300 bg-white p-4 text-sm text-slate-600">
-              Try: "List files and explain what this project does".
-            </div>
-          ) : null}
-
-          {messages.map((message) => (
-            <article
-              key={message.id}
-              className="space-y-2 rounded-lg border border-slate-200 bg-white p-3"
-            >
-              <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">
-                {message.role}
-              </p>
-
-              <div className="space-y-2 text-sm text-slate-800">
-                {message.parts.map((part, index) => {
-                  const key = `${message.id}-${index}`;
-
-                  if (isTextUIPart(part)) {
-                    return <p key={key}>{part.text}</p>;
-                  }
-
-                  if (isToolUIPart(part)) {
-                    const toolName = getToolName(
-                      part.type,
-                      part.type === "dynamic-tool" ? part.toolName : undefined,
-                    );
-
-                    return (
-                      <div
-                        key={key}
-                        className="rounded-md border border-blue-200 bg-blue-50/60 p-3"
-                      >
-                        <p className="text-xs font-semibold tracking-wide text-blue-700 uppercase">
-                          tool: {toolName}
-                        </p>
-                        <p className="mt-1 text-xs text-blue-900">
-                          state: {part.state}
-                        </p>
-
-                        {part.input !== undefined ? (
-                          <pre className="mt-2 overflow-x-auto rounded bg-white p-2 text-xs text-slate-700">
-                            {formatObject(part.input)}
-                          </pre>
-                        ) : null}
-
-                        {part.state === "output-available" ? (
-                          <pre className="mt-2 overflow-x-auto rounded bg-white p-2 text-xs text-slate-700">
-                            {formatObject(part.output)}
-                          </pre>
-                        ) : null}
-
-                        {part.state === "output-error" ? (
-                          <p className="mt-2 text-xs font-medium text-rose-700">
-                            {part.errorText}
-                          </p>
-                        ) : null}
-                      </div>
-                    );
-                  }
-
-                  return null;
-                })}
+        <section
+          ref={containerRef}
+          className="h-[58vh] overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-4"
+        >
+          <div className="space-y-4">
+            {messages.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-slate-300 bg-white p-4 text-sm text-slate-600">
+                Try: "List files and explain what this project does".
               </div>
-            </article>
-          ))}
+            ) : null}
+
+            {messages.map((message) => (
+              <article
+                key={message.id}
+                className="space-y-2 rounded-lg border border-slate-200 bg-white p-3"
+              >
+                <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">
+                  {message.role}
+                </p>
+
+                <div className="space-y-2 text-sm text-slate-800">
+                  {message.parts.map((part, index) => {
+                    const key = `${message.id}-${index}`;
+
+                    if (isTextUIPart(part)) {
+                      return <p key={key}>{part.text}</p>;
+                    }
+
+                    if (isToolUIPart(part)) {
+                      const toolName = getToolName(
+                        part.type,
+                        part.type === "dynamic-tool"
+                          ? part.toolName
+                          : undefined,
+                      );
+
+                      return (
+                        <div
+                          key={key}
+                          className="rounded-md border border-blue-200 bg-blue-50/60 p-3"
+                        >
+                          <p className="text-xs font-semibold tracking-wide text-blue-700 uppercase">
+                            tool: {toolName}
+                          </p>
+                          <p className="mt-1 text-xs text-blue-900">
+                            state: {part.state}
+                          </p>
+
+                          {part.input !== undefined ? (
+                            <pre className="mt-2 overflow-x-auto rounded bg-white p-2 text-xs text-slate-700">
+                              {formatObject(part.input)}
+                            </pre>
+                          ) : null}
+
+                          {part.state === "output-available" ? (
+                            <pre className="mt-2 overflow-x-auto rounded bg-white p-2 text-xs text-slate-700">
+                              {formatObject(part.output)}
+                            </pre>
+                          ) : null}
+
+                          {part.state === "output-error" ? (
+                            <p className="mt-2 text-xs font-medium text-rose-700">
+                              {part.errorText}
+                            </p>
+                          ) : null}
+                        </div>
+                      );
+                    }
+
+                    return null;
+                  })}
+                </div>
+              </article>
+            ))}
+          </div>
         </section>
 
         {error ? (
