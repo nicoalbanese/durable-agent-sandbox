@@ -1,6 +1,7 @@
-import { Sandbox } from "@vercel/sandbox";
 import { tool } from "ai";
 import { z } from "zod";
+import { reconnectSandbox } from "@/lib/sandbox/resolve-sandbox";
+import { getSandboxIdFromContext } from "@/lib/sandbox/tool-context";
 
 const SANDBOX_CWD = ".";
 
@@ -11,7 +12,7 @@ const writeFileStep = async (
 ): Promise<{ success: boolean }> => {
   "use step";
 
-  const sandbox = await Sandbox.get({ sandboxId });
+  const sandbox = await reconnectSandbox(sandboxId);
   const resolvedPath = path.startsWith("/") ? path : `${SANDBOX_CWD}/${path}`;
 
   await sandbox.writeFiles([
@@ -25,7 +26,7 @@ export const writeFileTool = tool({
   description:
     "Write content to a file in the sandbox. Creates parent directories if needed.",
   execute: ({ content, path }, { experimental_context }) =>
-    writeFileStep(experimental_context.sandboxId, content, path),
+    writeFileStep(getSandboxIdFromContext(experimental_context), path, content),
   inputSchema: z.object({
     content: z.string().describe("The content to write to the file"),
     path: z.string().describe("The path where the file should be written"),

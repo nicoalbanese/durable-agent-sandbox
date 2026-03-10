@@ -1,6 +1,7 @@
-import { Sandbox } from "@vercel/sandbox";
 import { tool } from "ai";
 import { z } from "zod";
+import { reconnectSandbox } from "@/lib/sandbox/resolve-sandbox";
+import { getSandboxIdFromContext } from "@/lib/sandbox/tool-context";
 
 const SANDBOX_CWD = ".";
 
@@ -10,7 +11,7 @@ const readFileStep = async (
 ): Promise<{ content: string }> => {
   "use step";
 
-  const sandbox = await Sandbox.get({ sandboxId });
+  const sandbox = await reconnectSandbox(sandboxId);
   const resolvedPath = path.startsWith("/") ? path : `${SANDBOX_CWD}/${path}`;
   const buffer = await sandbox.readFileToBuffer({ path: resolvedPath });
 
@@ -24,7 +25,7 @@ const readFileStep = async (
 export const readFileTool = tool({
   description: "Read the contents of a file from the sandbox.",
   execute: ({ path }, { experimental_context }) =>
-    readFileStep(experimental_context.sandboxId, path),
+    readFileStep(getSandboxIdFromContext(experimental_context), path),
   inputSchema: z.object({
     path: z.string().describe("The path to the file to read"),
   }),

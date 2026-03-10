@@ -1,7 +1,7 @@
-import { writeFileTool } from "./write-file";
-import { readFileTool } from "./read-file";
+import type { InferUITools } from "ai";
 import { bashTool } from "./bash";
-import { InferUITools } from "ai";
+import { readFileTool } from "./read-file";
+import { writeFileTool } from "./write-file";
 
 export const tools = {
   bashTool,

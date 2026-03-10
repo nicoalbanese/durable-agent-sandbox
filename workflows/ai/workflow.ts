@@ -14,13 +14,18 @@ You have the following tools:
 
 - **bash / readFile / writeFile** — run commands, read and write files inside the sandbox`;
 
-export async function chatWorkflow(messages: ModelMessage[]) {
+const modelId: GatewayModelId = "anthropic/claude-haiku-4.5";
+
+export async function chatWorkflow(
+  messages: ModelMessage[],
+  sandboxId: string,
+) {
   "use workflow";
 
   const writable = getWritable<UIMessageChunk>();
 
   const agent = new DurableAgent({
-    model: "anthropic/claude-haiku-4.5" as GatewayModelId,
+    model: modelId,
     system: systemPrompt,
     tools,
   });
@@ -28,7 +33,10 @@ export async function chatWorkflow(messages: ModelMessage[]) {
   await agent.stream({
     messages,
     writable,
+    experimental_context: {
+      sandboxId,
+    },
   });
 }
 
-export type DurableAgentUIMessage = UIMessage<any, AgentTools, any>;
+export type DurableAgentUIMessage = UIMessage<any, any, AgentTools>;

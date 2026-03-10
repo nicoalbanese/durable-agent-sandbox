@@ -1,6 +1,7 @@
-import { Sandbox } from "@vercel/sandbox";
 import { tool } from "ai";
 import { z } from "zod";
+import { reconnectSandbox } from "@/lib/sandbox/resolve-sandbox";
+import { getSandboxIdFromContext } from "@/lib/sandbox/tool-context";
 
 const SANDBOX_CWD = ".";
 
@@ -10,7 +11,7 @@ const runBashStep = async (
 ): Promise<{ exitCode: number; stderr: string; stdout: string }> => {
   "use step";
 
-  const sandbox = await Sandbox.get({ sandboxId });
+  const sandbox = await reconnectSandbox(sandboxId);
   const fullCommand = `export PATH="$HOME/.local/bin:$PATH" && cd "${SANDBOX_CWD}" && ${command}`;
   const result = await sandbox.runCommand("bash", ["-c", fullCommand]);
   const [stdout, stderr] = await Promise.all([
@@ -35,7 +36,7 @@ export const bashTool = tool({
     "  cat <file>          # View file contents",
   ].join("\n"),
   execute: ({ command }, { experimental_context }) =>
-    runBashStep(experimental_context.sandboxId, command),
+    runBashStep(getSandboxIdFromContext(experimental_context), command),
   inputSchema: z.object({
     command: z.string().describe("The bash command to execute"),
   }),
