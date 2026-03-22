@@ -1,9 +1,5 @@
 import { DurableAgent, InferDurableAgentUIMessage } from "@workflow/ai/agent";
-import type {
-  GatewayModelId,
-  ModelMessage,
-  UIMessageChunk,
-} from "ai";
+import type { GatewayModelId, ModelMessage, UIMessageChunk } from "ai";
 import { getWritable } from "workflow";
 import { tools } from "./tools";
 
