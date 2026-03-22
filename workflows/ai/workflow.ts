@@ -2,11 +2,10 @@ import { DurableAgent, InferDurableAgentUIMessage } from "@workflow/ai/agent";
 import type {
   GatewayModelId,
   ModelMessage,
-  UIMessage,
   UIMessageChunk,
 } from "ai";
 import { getWritable } from "workflow";
-import { AgentTools, tools } from "./tools";
+import { tools } from "./tools";
 
 const systemPrompt = `You are an expert software engineering assistant working inside a sandbox with a git repository checked out on a PR branch.
 
