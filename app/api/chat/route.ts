@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const validationResult = await safeValidateUIMessages({
+  const validationResult = await safeValidateUIMessages<DurableAgentUIMessage>({
     messages: requestBody.messages,
   });
 

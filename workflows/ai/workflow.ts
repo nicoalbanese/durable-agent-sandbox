@@ -1,4 +1,4 @@
-import { DurableAgent } from "@workflow/ai/agent";
+import { DurableAgent, InferDurableAgentUIMessage } from "@workflow/ai/agent";
 import type {
   GatewayModelId,
   ModelMessage,
@@ -16,6 +16,12 @@ You have the following tools:
 
 const modelId: GatewayModelId = "anthropic/claude-haiku-4.5";
 
+const agent = new DurableAgent({
+  model: modelId,
+  instructions: systemPrompt,
+  tools,
+});
+
 export async function chatWorkflow(
   messages: ModelMessage[],
   sandboxId: string,
@@ -23,12 +29,6 @@ export async function chatWorkflow(
   "use workflow";
 
   const writable = getWritable<UIMessageChunk>();
-
-  const agent = new DurableAgent({
-    model: modelId,
-    system: systemPrompt,
-    tools,
-  });
 
   await agent.stream({
     messages,
@@ -39,4 +39,4 @@ export async function chatWorkflow(
   });
 }
 
-export type DurableAgentUIMessage = UIMessage<any, any, AgentTools>;
+export type DurableAgentUIMessage = InferDurableAgentUIMessage<typeof agent>;
